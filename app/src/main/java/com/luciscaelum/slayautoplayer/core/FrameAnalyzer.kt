@@ -190,16 +190,19 @@ class FrameAnalyzer {
         }
 
         val pipes = ArrayList<RawPipe>(groups.size)
+        val rej = StringBuilder()
         for (grp in groups) {
             // caps are as wide as the stone body: only a tiny safety margin for the sampling grid
             val left = max(0, grp[0] - step)
             val right = min(w, grp[1] + step)
-            val gap = findGap(px, stridePx, top, h, sampleH, step, grp[0], grp[1], w) ?: continue
+            val gap = findGap(px, stridePx, top, h, sampleH, step, grp[0], grp[1], w)
+            if (gap == null) { rej.append(" rej=${grp[0]}-${grp[1]}"); continue }
             pipes.add(RawPipe(left.toDouble(), right.toDouble(), gap[0].toDouble(), gap[1].toDouble()))
         }
         return FrameScene(
             true, birdFound, birdX, birdY, birdW, birdH, pipes,
-            "птица=${if (birdFound) "${birdX.toInt()},${birdY.toInt()}" else "нет"} труб=${pipes.size}"
+            "птица=${if (birdFound) "${birdX.toInt()},${birdY.toInt()}" else "нет"} труб=${pipes.size}$rej" +
+                (if (pipes.isEmpty()) " groups=${groups.size} colMax=${(100 * (colPurple.maxOrNull() ?: 0) / max(1, sampleH))}%" else "")
         )
     }
 
