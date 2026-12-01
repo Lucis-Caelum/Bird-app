@@ -185,8 +185,8 @@ class AutoPilot(
     companion object {
         // Ballpark values from the v0.43 logs (field height ~2300 px, flap speed ~ -1.9 px/ms).
         // They are only priors: the calibrator refines them online and the result is persisted.
-        const val DEFAULT_G_PER_H = 2.58e-6
-        const val DEFAULT_VF_PER_H = -7.4e-4
+        const val DEFAULT_G_PER_H = 2.65e-6
+        const val DEFAULT_VF_PER_H = -7.7e-4
         const val DEFAULT_L = 90.0
         const val DEFAULT_HIT_SCALE_W = 0.85
         const val DEFAULT_HIT_SCALE_H = 1.0
@@ -195,11 +195,11 @@ class AutoPilot(
         // Hit zone relative to the hoodie box centre (units of hoodie height bh), before the user scale:
         // Measured on a screen recording of a human run: the head (hair top at 1.04*bh) touches the upper crystal fatally only right under
         // the tip, while passes with the head 0.3*bh inside the sloping crystal were fine; the lower side is shorter still.
-        const val HIT_UP = 0.80
+        const val HIT_UP = 0.85
         const val HIT_DOWN = 0.30
         const val SPRITE_DX = -0.22
         const val SPRITE_HALF_W = 0.95
-        // recording gave 0.00088*W per ms, logged live sessions learn 0.00073-0.00088*W: start in between
-        const val DEFAULT_SPEED_PER_W = 0.00078
+        // two screen recordings (30 fps and 120 fps with real timestamps) both give 0.00088*W per ms
+        const val DEFAULT_SPEED_PER_W = 0.00088
     }
 }

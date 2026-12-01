@@ -380,5 +380,5 @@ class GameAccessibilityService : AccessibilityService() {
 
 /** Single place for the human-readable version used in logs (keep in sync with build.gradle.kts). */
 internal object BuildConfigVersion {
-    const val NAME = "0.56.0"
+    const val NAME = "0.57.0"
 }
