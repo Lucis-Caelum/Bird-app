@@ -85,7 +85,7 @@ class PipeTracker(private val fieldW: Double, priorSpeed: Double) {
 
         val out = ArrayList<PipeObs>()
         for (tk in tracks) {
-            if (tm - tk.lastT > 120.0) continue // not seen in the current frame
+            if (tm - tk.lastT > 400.0) continue // lost for too long (short drop-outs are bridged by extrapolating with the speed)
             val n = tk.t.size
             val lefts = ArrayList<Double>(n)
             for (i in 0 until n) lefts.add(tk.left[i] - speed * (tm - tk.t[i]))

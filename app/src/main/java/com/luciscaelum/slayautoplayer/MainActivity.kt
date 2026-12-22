@@ -119,27 +119,31 @@ class MainActivity : Activity() {
 
     private fun hitboxCard(): LinearLayout {
         val card = UiKit.card(this)
-        card.addView(UiKit.text(this, "Размер хитбокса птицы", 15f, UiKit.TEXT, true))
-        val value = UiKit.text(this, "", 13f, UiKit.ACCENT)
-        card.addView(UiKit.text(this, "Доля от реального спрайта (голова, ракета). Если задевает кристаллы — увеличь; если «не пролезает» в проход — уменьши. Смотри в журнале строку «nearEdge» у завершённых попыток.", 12f, UiKit.TEXT_DIM).apply {
+        card.addView(UiKit.text(this, "Хитбокс птицы", 15f, UiKit.TEXT, true))
+        card.addView(UiKit.text(this, "Доля от реального спрайта (голова, ракета). Бьётся головой о верхний кристалл — увеличь высоту; «не пролезает» в проход — уменьши. Применится при следующем запуске автопилота.", 12f, UiKit.TEXT_DIM).apply {
             setPadding(0, dp(2), 0, dp(6))
         })
-        card.addView(value)
-        val bar = SeekBar(this).apply {
-            max = 80 // 50%..130%
-            progress = (GameAccessibilityService.loadHitScale(this@MainActivity) * 100 - 50).toInt().coerceIn(0, 80)
-        }
-        fun show() { value.text = "${50 + bar.progress}%" + if (bar.progress == 50) "  (по умолчанию)" else "" }
-        show()
-        bar.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
-            override fun onProgressChanged(s: SeekBar?, p: Int, fromUser: Boolean) { show() }
-            override fun onStartTrackingTouch(s: SeekBar?) {}
-            override fun onStopTrackingTouch(s: SeekBar?) {
-                GameAccessibilityService.saveHitScale(this@MainActivity, (50 + bar.progress) / 100.0)
-                Toast.makeText(this@MainActivity, "Применится при следующем запуске автопилота", Toast.LENGTH_SHORT).show()
+        fun slider(title: String, defaultPct: Int, load: () -> Double, save: (Double) -> Unit) {
+            val value = UiKit.text(this, "", 13f, UiKit.ACCENT)
+            card.addView(value)
+            val bar = SeekBar(this).apply {
+                max = 80 // 50%..130%
+                progress = (load() * 100 - 50).toInt().coerceIn(0, 80)
             }
-        })
-        card.addView(bar)
+            fun show() { value.text = "$title: ${50 + bar.progress}%" + if (50 + bar.progress == defaultPct) "  (по умолчанию)" else "" }
+            show()
+            bar.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+                override fun onProgressChanged(s: SeekBar?, p: Int, fromUser: Boolean) { show() }
+                override fun onStartTrackingTouch(s: SeekBar?) {}
+                override fun onStopTrackingTouch(s: SeekBar?) {
+                    save((50 + bar.progress) / 100.0)
+                    Toast.makeText(this@MainActivity, "Применится при следующем запуске автопилота", Toast.LENGTH_SHORT).show()
+                }
+            })
+            card.addView(bar)
+        }
+        slider("Высота", 100, { GameAccessibilityService.loadHitScale(this) }, { GameAccessibilityService.saveHitScale(this, it) })
+        slider("Ширина", 85, { GameAccessibilityService.loadHitScaleW(this) }, { GameAccessibilityService.saveHitScaleW(this, it) })
         return card
     }
 

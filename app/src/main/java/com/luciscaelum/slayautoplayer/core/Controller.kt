@@ -8,11 +8,14 @@ const val HORIZON = 820.0
 const val MIN_TAP_GAP = 110.0
 const val BIAS = 0.38
 
+/** Decisions come once per frame (10-20 ms): look this much further ahead so a fast fall is not caught a frame too late. */
+const val LOOKAHEAD = 10.0
+
 /** Extra safety (fraction of gap height) kept above the lower pipe: falling errors are the expensive ones. */
-var BOT_EXTRA = 0.04
+var BOT_EXTRA = 0.03
 
 /** Side margin as a fraction of the gap height. */
-var PIPE_M = 0.03
+var PIPE_M = 0.02
 
 /** One observed pipe pair (px). top = bottom edge of the upper pipe, bottom = top edge of the lower pipe. */
 class PipeObs(
@@ -160,7 +163,7 @@ class Controller(
 
         fun lineRule(yy: Double, vv: Double, t: Double, fl: Flaps, ld: Double): Boolean {
             if (t - ld < MIN_TAP_GAP) return false
-            val e = advance(yy, vv, L, fl.a, fl.n, g, vf, t)
+            val e = advance(yy, vv, L + LOOKAHEAD, fl.a, fl.n, g, vf, t)
             val ch = constraint(pipes, speed, age + t + L)
             val F = floorLine(pipes, phys, ch)
             val ye = e[0]

@@ -128,11 +128,12 @@ class GameAccessibilityService : AccessibilityService() {
         if (pl == null || pilotW != sw || pilotH != fieldH) {
             pl?.let { savePhysics(it) }
             val hit = loadHitScale(this)
-            pl = AutoPilot(sw, fieldH, loadPhysics(), hit, hit)
+            val hitW = loadHitScaleW(this)
+            pl = AutoPilot(sw, fieldH, loadPhysics(), hitW, hit)
             pilot = pl
             pilotW = sw
             pilotH = fieldH
-            appendRunLog("PILOT_CREATED field=${sw}x$fieldH hitScale=${"%.2f".format(hit)} priors=${if (loadPhysics() != null) "SAVED" else "DEFAULT"}")
+            appendRunLog("PILOT_CREATED field=${sw}x$fieldH hitScale=${"%.2f".format(hit)} hitScaleW=${"%.2f".format(hitW)} priors=${if (loadPhysics() != null) "SAVED" else "DEFAULT"}")
         }
 
         val scene = analyzer.analyze(pixels, stridePx, sw, sh, cropTop)
@@ -318,6 +319,16 @@ class GameAccessibilityService : AccessibilityService() {
                 ?: DEFAULT_HIT_SCALE).coerceIn(0.5, 1.3)
         } catch (_: Exception) { DEFAULT_HIT_SCALE }
 
+        const val DEFAULT_HIT_SCALE_W = 0.85
+        fun loadHitScaleW(ctx: Context): Double = try {
+            (ctx.getSharedPreferences(SETTINGS, Context.MODE_PRIVATE).getString("hitScaleW1", null)?.toDouble()
+                ?: DEFAULT_HIT_SCALE_W).coerceIn(0.5, 1.3)
+        } catch (_: Exception) { DEFAULT_HIT_SCALE_W }
+
+        fun saveHitScaleW(ctx: Context, v: Double) {
+            try { ctx.getSharedPreferences(SETTINGS, Context.MODE_PRIVATE).edit().putString("hitScaleW1", v.toString()).apply() } catch (_: Exception) {}
+        }
+
         fun saveHitScale(ctx: Context, v: Double) {
             try { ctx.getSharedPreferences(SETTINGS, Context.MODE_PRIVATE).edit().putString("hitScale5", v.toString()).apply() } catch (_: Exception) {}
         }
@@ -369,5 +380,5 @@ class GameAccessibilityService : AccessibilityService() {
 
 /** Single place for the human-readable version used in logs (keep in sync with build.gradle.kts). */
 internal object BuildConfigVersion {
-    const val NAME = "0.55.0"
+    const val NAME = "0.56.0"
 }

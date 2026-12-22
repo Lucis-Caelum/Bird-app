@@ -172,7 +172,8 @@ class AutoPilot(
             attemptTaps++
         }
         val line = "${if (plan.tap) "TAP" else "..."} ${plan.reason} y=${ye.toInt()} v=${"%.2f".format(ve)} age=${age.toInt()} " +
-            "pipes=${vis.size} sw=${plan.scoreWait.toInt()} st=${plan.scoreTap.toInt()}"
+            "pipes=${vis.size} sw=${plan.scoreWait.toInt()} st=${plan.scoreTap.toInt()}" +
+            (if (vis.isEmpty() && scene.note.contains("rej=") ) " [${scene.note}]" else if (vis.isEmpty() && scene.note.contains("groups=")) " [${scene.note.substringAfter("труб=")}]" else "")
         return Decision(plan.tap, plan.reason, ye, ve, line) to event
     }
 
@@ -187,7 +188,7 @@ class AutoPilot(
         const val DEFAULT_G_PER_H = 2.58e-6
         const val DEFAULT_VF_PER_H = -7.4e-4
         const val DEFAULT_L = 90.0
-        const val DEFAULT_HIT_SCALE_W = 1.0
+        const val DEFAULT_HIT_SCALE_W = 0.85
         const val DEFAULT_HIT_SCALE_H = 1.0
         // Real sprite vs detected hoodie box (measured on a screenshot, units of hoodie box size):
         // hair is 1.04*bh above the hoodie centre, shoes 0.68*bh below, flame 1.46*bw left, nose 1.02*bw right.
@@ -198,7 +199,7 @@ class AutoPilot(
         const val HIT_DOWN = 0.30
         const val SPRITE_DX = -0.22
         const val SPRITE_HALF_W = 0.95
-        // measured on a screen recording (1080 px wide): pipes move 0.000884*W per ms (the old 0.0006 was 32% too slow)
-        const val DEFAULT_SPEED_PER_W = 0.00088
+        // recording gave 0.00088*W per ms, logged live sessions learn 0.00073-0.00088*W: start in between
+        const val DEFAULT_SPEED_PER_W = 0.00078
     }
 }
