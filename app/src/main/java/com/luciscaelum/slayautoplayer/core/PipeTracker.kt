@@ -115,7 +115,20 @@ class PipeTracker(private val fieldW: Double, priorSpeed: Double) {
             for (i in 0 until n) { num += (tk.st[i] - mt) * (tk.sl[i] - ml); den += (tk.st[i] - mt) * (tk.st[i] - mt) }
             if (den < 1.0) continue
             val s = -num / den
-            if (s in 0.0006 * fieldW..0.0013 * fieldW) {
+            // pipes freeze after a crash and sometimes jitter: accept only clean constant-speed windows,
+            // the two halves of the window must agree
+            val h = n / 2
+            fun slope(a0: Int, a1: Int): Double {
+                var mT = 0.0; var mL = 0.0
+                for (i in a0 until a1) { mT += tk.st[i]; mL += tk.sl[i] }
+                mT /= (a1 - a0); mL /= (a1 - a0)
+                var nu = 0.0; var de = 0.0
+                for (i in a0 until a1) { nu += (tk.st[i] - mT) * (tk.sl[i] - mL); de += (tk.st[i] - mT) * (tk.st[i] - mT) }
+                return if (de < 1.0) 0.0 else -nu / de
+            }
+            val s1 = slope(0, h); val s2 = slope(h, n)
+            if (abs(s1 - s2) > 0.12 * s) continue
+            if (s in 0.00078 * fieldW..0.00098 * fieldW) {
                 speedSamples.add(s)
                 while (speedSamples.size > 25) speedSamples.removeAt(0)
             }
