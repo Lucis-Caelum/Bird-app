@@ -195,8 +195,19 @@ class FrameAnalyzer {
             // caps are as wide as the stone body: only a tiny safety margin for the sampling grid
             val left = max(0, grp[0] - step)
             val right = min(w, grp[1] + step)
-            val gap = findGap(px, stridePx, top, h, sampleH, step, grp[0], grp[1], w)
-            if (gap == null) { rej.append(" rej=${grp[0]}-${grp[1]}"); continue }
+            var gap = findGap(px, stridePx, top, h, sampleH, step, grp[0], grp[1], w)
+            if (gap == null) gap = findGap(px, stridePx, top, h, sampleH, step, grp[0], grp[1], w, true)
+            if (gap == null) {
+                // coarse profile of the rejected column (S stone, c crystal, . other) so the failure can be reproduced from the log
+                val sb = StringBuilder()
+                val bins = 60
+                for (bn in 0 until bins) {
+                    val sy = bn * sampleH / bins
+                    sb.append(if (vertical[sy]) 'S' else if (tip[sy]) 'c' else '.')
+                }
+                rej.append(" rej=${grp[0]}-${grp[1]} prof=$sb")
+                continue
+            }
             pipes.add(RawPipe(left.toDouble(), right.toDouble(), gap[0].toDouble(), gap[1].toDouble()))
         }
         return FrameScene(
@@ -216,7 +227,7 @@ class FrameAnalyzer {
      */
     private fun findGap(
         px: IntBuffer, stridePx: Int, top: Int, h: Int, sampleH: Int, step: Int,
-        gx0: Int, gx1: Int, w: Int
+        gx0: Int, gx1: Int, w: Int, relaxed: Boolean = false
     ): IntArray? {
         val xs = IntArray(9) { i -> (gx0 + (gx1 - gx0) * (0.02 + i * 0.12)).toInt().coerceIn(0, w - 1) }
         if (tip.size < sampleH) tip = BooleanArray(sampleH)
@@ -229,7 +240,7 @@ class FrameAnalyzer {
                 val r = c and 255
                 val g = (c ushr 8) and 255
                 val b = (c ushr 16) and 255
-                if (isPurple(r, g, b)) purple++
+                if (if (relaxed) isPurpleDark(r, g, b) else isPurple(r, g, b)) purple++
                 else if (isCrystal(r, g, b)) crystal++
             }
             vertical[sy] = purple >= 3
@@ -302,6 +313,10 @@ class FrameAnalyzer {
     private val TIP_DOWN = 0.058
     private val GAP_EXPECT = 0.222
     private val GAP_WIDE = 0.236
+
+    // second chance for stone that is darker than usual (lower part of the screen)
+    private fun isPurpleDark(r: Int, g: Int, b: Int) =
+        r in 28..190 && b in 28..195 && g < 115 && r > g * 1.08 && b > g * 1.08
 
     private fun isPurple(r: Int, g: Int, b: Int) =
         r in 48..190 && b in 48..195 && g < 115 && r > g * 1.18 && b > g * 1.18

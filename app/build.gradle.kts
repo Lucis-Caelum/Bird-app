@@ -9,8 +9,8 @@ android {
         applicationId = "com.luciscaelum.slayautoplayer"
         minSdk = 26
         targetSdk = 35
-        versionCode = 64
-        versionName = "0.57.0"
+        versionCode = 65
+        versionName = "0.58.0"
     }
     signingConfigs {
         create("birdPlay") {

@@ -207,7 +207,10 @@ class Controller(
             plan.reason = "COOLDOWN"
             return plan
         }
-        if (policyTap) {
+        if (policyTap && pipes.isEmpty() && v < -0.6) {
+            // no pipe in sight and still rising: another flap would only send the bird to the ceiling
+            plan.reason = "NOPIPE_HOLD"
+        } else if (policyTap) {
             if (plan.scoreWait + 300.0 < plan.scoreTap) {
                 plan.reason = "VETO"
             } else {
